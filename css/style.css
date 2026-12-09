@@ -3,7 +3,7 @@ body {
   padding: 0;
   font-family: Arial, sans-serif;
   background-image: url('../img/bg.jpg');
-  background-size: cover;
+  background-size: fill;
   background-position: center;
   color: #333;
 }
