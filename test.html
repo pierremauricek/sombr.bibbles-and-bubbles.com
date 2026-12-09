@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shake to Unveil</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; text-align: center; padding: 50px 20px; }
+    #secret-content { display: none; margin-top: 30px; padding: 20px; background: #e0f7fa; border-radius: 12px; }
+    button { font-size: 18px; padding: 12px 24px; border-radius: 8px; border: none; background: #007aff; color: white; }
+  </style>
+</head>
+<body>
+
+  <h2>Shake to Reveal</h2>
+  <button id="enable-btn">Enable Shake Sensor</button>
+
+  <div id="secret-content">
+    <h3>🎉 Unlocked!</h3>
+    <p>This HTML was hidden until you shook your iPhone.</p>
+  </div>
+
+  <script>
+    const btn = document.getElementById('enable-btn');
+    const secret = document.getElementById('secret-content');
+    const SHAKE_THRESHOLD = 18; // Adjust sensitivity (higher = harder shake)
+    let lastX = null, lastY = null, lastZ = null;
+
+    btn.addEventListener('click', async () => {
+      // 1. Check if iOS 13+ permission request is required
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        try {
+          const response = await DeviceMotionEvent.requestPermission();
+          if (response === 'granted') {
+            startListening();
+          } else {
+            alert('Motion permission denied.');
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      } else {
+        // Non-iOS or older devices
+        startListening();
+      }
+    });
+
+    function startListening() {
+      btn.textContent = 'Now shake your phone!';
+      btn.disabled = true;
+
+      window.addEventListener('devicemotion', (event) => {
+        const acc = event.accelerationIncludingGravity;
+        if (!acc) return;
+
+        if (lastX !== null) {
+          const deltaX = Math.abs(acc.x - lastX);
+          const deltaY = Math.abs(acc.y - lastY);
+          const deltaZ = Math.abs(acc.z - lastZ);
+
+          // 2. Check if movement exceeds threshold
+          if (deltaX + deltaY + deltaZ > SHAKE_THRESHOLD) {
+            secret.style.display = 'block';
+            btn.style.display = 'none';
+          }
+        }
+
+        lastX = acc.x;
+        lastY = acc.y;
+        lastZ = acc.z;
+      });
+    }
+  </script>
+
+</body>
+</html>
